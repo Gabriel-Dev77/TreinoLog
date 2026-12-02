@@ -1,5 +1,5 @@
-name: aprenda_brincando
-description: "A new Flutter project."
+name: treinolog
+description: "TreinoLog: registro de treinos de musculação e hidratação diária."
 publish_to: 'none'
 version: 1.0.0+1
 

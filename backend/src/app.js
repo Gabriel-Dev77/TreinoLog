@@ -2,17 +2,39 @@ import express from 'express';
 import cors from 'cors';
 import { validarExercicio, validarTreino } from './validation.js';
 import * as repo from './repository.js';
+import { exigirToken } from './auth.js';
 
 /**
  * Cria a aplicação Express.
  * Recebe o banco como parâmetro para que os testes possam usar um banco em memória.
+ *
+ * Etapa 8: configurações sensíveis vêm de variáveis de ambiente (ver .env.example):
+ * - apiToken (API_TOKEN): se definido, /workouts exige `Authorization: Bearer <token>`;
+ * - corsOrigin (CORS_ORIGIN): origem web liberada; sem valor, libera todas (desenvolvimento).
  */
-export function createApp(db) {
+export function createApp(
+  db,
+  { apiToken = process.env.API_TOKEN, corsOrigin = process.env.CORS_ORIGIN } = {},
+) {
   const app = express();
+
+  // Não anuncia "X-Powered-By: Express" (facilita ataques direcionados).
+  app.disable('x-powered-by');
+
+  // Cabeçalhos de segurança básicos em todas as respostas.
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Cache-Control': 'no-store',
+    });
+    next();
+  });
 
   // CORS: necessário para o app rodando no navegador (Flutter Web)
   // conseguir chamar a API em outra porta.
-  app.use(cors());
+  app.use(cors({ origin: corsOrigin || true }));
   app.use(express.json({ limit: '100kb' }));
 
   // Log simples de cada requisição no terminal.
@@ -29,6 +51,9 @@ export function createApp(db) {
   app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
   });
+
+  // Todas as rotas de treinos exigem o token (quando configurado).
+  app.use('/workouts', exigirToken(apiToken));
 
   // LISTAR todos os treinos (ordem cronológica).
   app.get('/workouts', (req, res) => {

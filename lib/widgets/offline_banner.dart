@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/workout_provider.dart';
 import '../services/api_service.dart';
 import '../services/feedback_service.dart';
-import '../providers/workout_provider.dart';
 
 /// Faixa exibida no topo das telas quando o servidor não responde.
 /// Some sozinha assim que a conexão volta.

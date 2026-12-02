@@ -2,53 +2,19 @@
 // O plugin de notificações é substituído por um agendador falso, então os
 // testes rodam sem celular. Rodar com: flutter test
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:aprenda_brincando/models/exercise.dart';
-import 'package:aprenda_brincando/models/workout.dart';
-import 'package:aprenda_brincando/providers/hydration_provider.dart';
-import 'package:aprenda_brincando/providers/settings_provider.dart';
-import 'package:aprenda_brincando/services/reminder_service.dart';
-import 'package:aprenda_brincando/services/share_service.dart';
-import 'package:aprenda_brincando/utils/reminder_planner.dart';
+import 'package:treinolog/models/exercise.dart';
+import 'package:treinolog/models/workout.dart';
+import 'package:treinolog/providers/hydration_provider.dart';
+import 'package:treinolog/providers/settings_provider.dart';
+import 'package:treinolog/services/reminder_service.dart';
+import 'package:treinolog/services/share_service.dart';
+import 'package:treinolog/utils/reminder_planner.dart';
 
-/// Agendador falso: guarda o que seria agendado no Android.
-class AgendadorFalso implements AgendadorLembretes {
-  AgendadorFalso({this.suportado = true, this.permitido = true, this.usuarioPermite = true});
-
-  @override
-  final bool suportado;
-  bool permitido;
-  bool usuarioPermite;
-  List<LembreteAgendado> agendados = [];
-  int notificacoesImediatas = 0;
-
-  @override
-  Future<void> inicializar() async {}
-
-  @override
-  Future<bool> permissaoConcedida() async => permitido;
-
-  @override
-  Future<bool> solicitarPermissao() async {
-    permitido = usuarioPermite;
-    return permitido;
-  }
-
-  @override
-  Future<void> agendar(List<LembreteAgendado> lembretes) async => agendados = lembretes;
-
-  @override
-  Future<void> cancelarTodos() async => agendados = [];
-
-  @override
-  Future<void> mostrarAgora({required String titulo, required String corpo}) async =>
-      notificacoesImediatas++;
-
-  @override
-  Future<bool> abrirConfiguracoes() async => true;
-}
+import '../helpers/agendador_falso.dart';
 
 void main() {
   group('planejarLembretes', () {
@@ -226,5 +192,22 @@ void main() {
     expect(texto, contains('• Supino reto: 4x10 com 60 kg'));
     expect(texto, contains('• Flexão: 3x15 (peso corporal)'));
     expect(texto, contains('volume total: 2400 kg'));
+  });
+
+  group('NotificationReminderService em aparelho sem suporte (ex: desktop)', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.linux);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('não chama o plugin e responde de forma segura', () async {
+      final servico = NotificationReminderService();
+      expect(servico.suportado, isFalse);
+      await servico.inicializar();
+      await servico.cancelarTodos();
+      expect(await servico.permissaoConcedida(), isFalse);
+      expect(await servico.solicitarPermissao(), isFalse);
+      expect(await servico.abrirConfiguracoes(), isFalse);
+      expect(() => servico.agendar([]), throwsUnsupportedError);
+      expect(() => servico.mostrarAgora(titulo: 't', corpo: 'c'), throwsUnsupportedError);
+    });
   });
 }

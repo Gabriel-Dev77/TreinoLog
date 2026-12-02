@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
 import '../models/catalog_exercise.dart';
 import '../models/exercise.dart';
 import '../models/workout.dart';
+import '../providers/workout_provider.dart';
 import '../services/api_service.dart';
 import '../services/feedback_service.dart';
-import '../providers/workout_provider.dart';
 import '../utils/validators.dart';
 import '../widgets/exercise_tile.dart';
 import '../widgets/offline_banner.dart';
@@ -104,7 +105,7 @@ class _NewWorkoutScreenState extends State<NewWorkoutScreen> {
     try {
       await context.read<WorkoutProvider>().addWorkout(treino);
       if (!mounted) return;
-      setState(() => _exercicios.clear());
+      setState(_exercicios.clear);
       FeedbackService.success(context, 'Treino salvo com sucesso! Veja no Histórico.');
     } on ApiException catch (e) {
       // Os exercícios continuam na tela, para o usuário tentar de novo.

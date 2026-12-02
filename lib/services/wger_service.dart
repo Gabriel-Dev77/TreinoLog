@@ -34,7 +34,7 @@ class WgerService {
   ///
   /// Retorna lista vazia quando nada é encontrado (estado "ausência de dados").
   static Future<List<CatalogExercise>> buscarExercicios(String termo) async {
-    final uri = Uri.parse('${WgerConfig.baseUrl}/exerciseinfo/').replace(
+    final uri = Uri.parse('${_baseUrl()}/exerciseinfo/').replace(
       queryParameters: {
         'name__search': termo.trim(),
         'language__code': WgerConfig.idiomas.join(','),
@@ -63,7 +63,7 @@ class WgerService {
   ///
   /// `GET /exerciseinfo/<id>/`
   static Future<CatalogExercise> buscarPorId(int id) async {
-    final corpo = await _get(Uri.parse('${WgerConfig.baseUrl}/exerciseinfo/$id/'));
+    final corpo = await _get(Uri.parse('${_baseUrl()}/exerciseinfo/$id/'));
     if (corpo is! Map<String, dynamic>) {
       throw WgerException('O catálogo respondeu em um formato inesperado.');
     }
@@ -75,6 +75,14 @@ class WgerService {
   }
 
   // ---------------------------------------------------------------------------
+
+  static String _baseUrl() {
+    try {
+      return WgerConfig.baseUrl;
+    } on ArgumentError catch (e) {
+      throw WgerException('Configuração do catálogo inválida: ${e.message}');
+    }
+  }
 
   static Future<dynamic> _get(Uri uri) async {
     final http.Response res;

@@ -3,9 +3,9 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:aprenda_brincando/models/exercise.dart';
-import 'package:aprenda_brincando/models/workout.dart';
-import 'package:aprenda_brincando/utils/validators.dart';
+import 'package:treinolog/models/exercise.dart';
+import 'package:treinolog/models/workout.dart';
+import 'package:treinolog/utils/validators.dart';
 
 void main() {
   group('Validators.nome', () {

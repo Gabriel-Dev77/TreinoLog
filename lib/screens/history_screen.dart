@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/workout.dart';
+import '../providers/workout_provider.dart';
 import '../services/api_service.dart';
 import '../services/feedback_service.dart';
-import '../providers/workout_provider.dart';
+import '../utils/formatters.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/exercise_tile.dart';
 import '../widgets/offline_banner.dart';
@@ -107,14 +109,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  String _formatarData(DateTime data) {
-    return '${data.day.toString().padLeft(2, '0')}/'
-        '${data.month.toString().padLeft(2, '0')}/'
-        '${data.year} às '
-        '${data.hour.toString().padLeft(2, '0')}:'
-        '${data.minute.toString().padLeft(2, '0')}';
-  }
-
   Widget _buildConteudo(List<Workout> todos) {
     // Mais recentes primeiro.
     final workouts = todos.reversed.toList();
@@ -155,7 +149,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          _formatarData(workout.data),
+                          formatarDataHora(workout.data),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         IconButton(

@@ -27,14 +27,23 @@ class ApiException implements Exception {
 /// Camada de comunicação HTTP com a API do TreinoLog.
 /// Só esta classe sabe URLs, métodos HTTP e formato JSON da API.
 class ApiService {
-  static final http.Client _client = http.Client();
-  static const _headers = {'Content-Type': 'application/json'};
+  /// O cliente HTTP pode ser trocado nos testes por um `MockClient`,
+  /// para simular o servidor sem rede.
+  static http.Client client = http.Client();
+
+  /// Cabeçalhos de toda requisição. O token (se configurado) vai no
+  /// cabeçalho `Authorization`, nunca na URL, para não aparecer em logs.
+  static Map<String, String> cabecalhos({String token = ApiConfig.token}) => {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+      };
 
   static Uri _uri(String caminho) => Uri.parse('${ApiConfig.baseUrl}$caminho');
 
   /// GET /workouts
   static Future<List<Workout>> listarTreinos() async {
-    final res = await _enviar(() => _client.get(_uri('/workouts')));
+    final res = await _enviar(() => client.get(_uri('/workouts'), headers: cabecalhos()));
     final lista = _decodificar(res) as List<dynamic>;
     return lista
         .map((item) => Workout.fromJson(item as Map<String, dynamic>))
@@ -49,7 +58,7 @@ class ApiService {
     });
 
     final res = await _enviar(
-      () => _client.post(_uri('/workouts'), headers: _headers, body: corpo),
+      () => client.post(_uri('/workouts'), headers: cabecalhos(), body: corpo),
     );
     return Workout.fromJson(_decodificar(res) as Map<String, dynamic>);
   }
@@ -57,9 +66,9 @@ class ApiService {
   /// PUT /workouts/:workoutId/exercises/:exerciseId
   static Future<Workout> atualizarExercicio(String workoutId, Exercise exercicio) async {
     final res = await _enviar(
-      () => _client.put(
+      () => client.put(
         _uri('/workouts/$workoutId/exercises/${exercicio.id}'),
-        headers: _headers,
+        headers: cabecalhos(),
         body: jsonEncode(_exercicioParaApi(exercicio)),
       ),
     );
@@ -68,7 +77,7 @@ class ApiService {
 
   /// DELETE /workouts/:id
   static Future<void> excluirTreino(String workoutId) async {
-    await _enviar(() => _client.delete(_uri('/workouts/$workoutId')));
+    await _enviar(() => client.delete(_uri('/workouts/$workoutId'), headers: cabecalhos()));
   }
 
   // ---------------------------------------------------------------------------
@@ -99,6 +108,9 @@ class ApiService {
       return await requisicao().timeout(ApiConfig.timeout);
     } on TimeoutException {
       throw ApiException('O servidor demorou para responder. Tente novamente.');
+    } on ArgumentError catch (e) {
+      // URL insegura ou inválida (ver ApiConfig.baseUrl).
+      throw ApiException('Configuração do servidor inválida: ${e.message}');
     } catch (_) {
       throw ApiException(
         'Não foi possível conectar ao servidor. Verifique se o backend está rodando.',

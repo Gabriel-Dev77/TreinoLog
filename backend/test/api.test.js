@@ -9,7 +9,7 @@ let server;
 let base;
 
 before(async () => {
-  const app = createApp(openDatabase(':memory:'));
+  const app = createApp(openDatabase(':memory:'), { apiToken: '' });
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });

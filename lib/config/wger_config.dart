@@ -1,3 +1,5 @@
+import 'secure_url.dart';
+
 /// Configuração do serviço externo wger (catálogo de exercícios).
 ///
 /// A API pública do wger NÃO exige chave nem login para consultar
@@ -6,10 +8,16 @@
 /// Para usar outra instância do wger (ex: uma instalação própria):
 ///   flutter run --dart-define=WGER_URL=https://meu-wger.exemplo.com/api/v2
 class WgerConfig {
-  static const String baseUrl = String.fromEnvironment(
+  static const String _url = String.fromEnvironment(
     'WGER_URL',
     defaultValue: 'https://wger.de/api/v2',
   );
+
+  /// Serviço externo: sempre HTTPS, sem exceção (lança ArgumentError se não for).
+  static String get baseUrl {
+    validarUrlBase(_url, permitirHttpLocal: false);
+    return _url;
+  }
 
   /// Idiomas pedidos à API, em ordem de preferência para exibir o nome.
   /// O catálogo tem bem mais exercícios em inglês do que em português,

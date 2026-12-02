@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
 import '../models/catalog_exercise.dart';
 import '../models/exercise.dart';
 import '../models/workout.dart';
+import '../providers/workout_provider.dart';
 import '../services/api_service.dart';
 import '../services/feedback_service.dart';
 import '../services/share_service.dart';
-import '../providers/workout_provider.dart';
+import '../utils/formatters.dart';
 import '../utils/validators.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/offline_banner.dart';
@@ -25,14 +27,6 @@ class WorkoutDetailsScreen extends StatefulWidget {
 
 class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
   bool _salvando = false;
-
-  String _formatarData(DateTime data) {
-    return '${data.day.toString().padLeft(2, '0')}/'
-        '${data.month.toString().padLeft(2, '0')}/'
-        '${data.year} às '
-        '${data.hour.toString().padLeft(2, '0')}:'
-        '${data.minute.toString().padLeft(2, '0')}';
-  }
 
   /// ALTERAR: abre o formulário, valida e envia a edição para a API.
   Future<void> _editarExercicio(Workout workout, Exercise exercicio) async {
@@ -145,7 +139,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _formatarData(workout.data),
+                        formatarDataHora(workout.data),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 4),

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/workout.dart';
+import '../utils/formatters.dart';
 
 /// Resultado do compartilhamento, já pensado para o feedback da tela.
 enum ResultadoCompartilhamento {
@@ -26,9 +27,6 @@ enum ResultadoCompartilhamento {
 class ShareService {
   /// Monta o texto do treino que será compartilhado (WhatsApp, e-mail...).
   static String textoDoTreino(Workout treino) {
-    final d = treino.data;
-    String dois(int n) => n.toString().padLeft(2, '0');
-
     String numero(double v) =>
         v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
@@ -38,11 +36,10 @@ class ShareService {
     );
 
     final linhas = <String>[
-      '🏋️ Meu treino de ${dois(d.day)}/${dois(d.month)}/${d.year} às ${dois(d.hour)}:${dois(d.minute)}',
+      '🏋️ Meu treino de ${formatarDataHora(treino.data)}',
       '',
       for (final e in treino.exercicios)
-        '• ${e.nome}: ${e.series}x${e.repeticoes}'
-            '${e.carga > 0 ? ' com ${numero(e.carga)} kg' : ' (peso corporal)'}',
+        '• ${e.nome}: ${e.series}x${e.repeticoes}${e.carga > 0 ? ' com ${numero(e.carga)} kg' : ' (peso corporal)'}',
       '',
       '${treino.exercicios.length} exercício(s) · volume total: ${numero(volume)} kg',
       'Registrado com o TreinoLog',
